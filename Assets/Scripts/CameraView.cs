@@ -54,6 +54,8 @@ public class CameraViewSwitcher : MonoBehaviour
 
     private void Awake()
     {
+        if (cam == null) return;
+
         originalNearClip = cam.nearClipPlane;
     }
 
@@ -69,6 +71,8 @@ public class CameraViewSwitcher : MonoBehaviour
 
     private void Start()
     {
+        if (cam == null) return;
+        
         originalPosition = cam.transform.position;
         originalOffset = cam.transform.position - transform.position;
         originalRotation = cam.transform.rotation;
@@ -104,6 +108,7 @@ public class CameraViewSwitcher : MonoBehaviour
             rotation = Quaternion.Slerp(fromRotation, rotation, t);
         }
 
+        if (cam == null) return;
         cam.transform.SetPositionAndRotation(position, rotation);
     }
 

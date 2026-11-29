@@ -1,6 +1,8 @@
-using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.AI.Navigation;
+using UnityEngine;
+using UnityEngine.AI;
 
 public class MazeBuilder : MonoBehaviour
 {
@@ -27,15 +29,20 @@ public class MazeBuilder : MonoBehaviour
     [Header("Generation")]
     [SerializeField] private bool generateOnStart = true;
 
+    [Header("NavMesh")]
+    [Tooltip("PhysicsColliders needs colliders on the floor/wall prefabs. Use RenderMeshes if they have none.")]
+    [SerializeField] private NavMeshCollectGeometry navMeshGeometry = NavMeshCollectGeometry.PhysicsColliders;
+
     [Header("Camera Animation")]
     [SerializeField] private MazeCameraAnimator cameraAnimator;
 
     [Header("Player Spawn")]
-    [SerializeField] List<GameObject>playersPrefab;
+    [SerializeField] List<GameObject> playersPrefab;
 
     private static readonly WaitForSeconds _mazeBuilderWaitForSeconds = new(0.005f);
 
     private Transform generatedRoot;
+    private NavMeshSurface surface;
     private List<Vector2Int> spawnCells;
 
     // for GUI debugging
@@ -48,6 +55,8 @@ public class MazeBuilder : MonoBehaviour
 
     public float CellSize => cellSize;
     public float WallHeight => wallHeight;
+
+    public NavMeshSurface navMeshSurface => surface;
 
     private void Start()
     {
@@ -75,6 +84,11 @@ public class MazeBuilder : MonoBehaviour
 
         generatedRoot = new GameObject("GeneratedMaze").transform;
         generatedRoot.SetParent(transform, false);
+
+        // NavMeshSurface on the generated root: only the maze children get baked
+        surface = generatedRoot.gameObject.AddComponent<NavMeshSurface>();
+        surface.collectObjects = CollectObjects.Children;
+        surface.useGeometry = navMeshGeometry;
 
         Vector3 center = new((width * cellSize) / 2f - (cellSize / 2f), 0f, (height * cellSize) / 2f - (cellSize / 2f));
 
@@ -110,6 +124,9 @@ public class MazeBuilder : MonoBehaviour
             }
         }
 
+
+        surface.BuildNavMesh();
+
         List<GameObject> players = new();
 
         for (int i = 0; i < playersPrefab.Count; i++)
@@ -119,11 +136,13 @@ public class MazeBuilder : MonoBehaviour
             yield return StartCoroutine(cameraAnimator.FinishOrbit(players[0].transform, 2f));
     }
 
-    private void CreateFloor(Vector3 position, int width, int height)
+    private GameObject CreateFloor(Vector3 position, int width, int height)
     {
         GameObject floor = Instantiate(floorPrefab, position, Quaternion.identity, generatedRoot);
 
         floor.transform.localScale = new Vector3(width * 0.4f, 0f, height * 0.4f);
+
+        return floor;
     }
 
     private void CreateWall(Vector3 position, Quaternion rotation)
