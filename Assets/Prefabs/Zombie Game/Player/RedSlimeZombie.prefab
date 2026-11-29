@@ -65,6 +65,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 297894472126712160, guid: 928a1377c1cd4515b208fef3a396b8ea, type: 3}
+      propertyPath: sprintAction
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 297894472126712160, guid: 928a1377c1cd4515b208fef3a396b8ea, type: 3}
       propertyPath: toggleCombatAction
       value: 
       objectReference: {fileID: 0}
