@@ -3,9 +3,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using Unity.Netcode;
 
 [RequireComponent(typeof(NavMeshAgent))]
-public class Zombie : MonoBehaviour
+public class Zombie : NetworkBehaviour
 {
     private const float NavMeshSampleRadius = 2f;
     private const float NavMeshRetryInterval = 0.25f;
@@ -40,6 +41,9 @@ public class Zombie : MonoBehaviour
 
     private IEnumerator Start()
     {
+        if (!IsServer)
+            yield break;
+
         agent.stoppingDistance = attackRange;
 
         yield return WaitUntilOnNavMesh();
@@ -95,33 +99,68 @@ public class Zombie : MonoBehaviour
 
     private void Attack(Transform target)
     {
+        if (!IsServer)
+            return;
+
         nextAttackTime = Time.time + attackCooldown;
 
-        Debug.Log($"Zombie hit {target.name}", this);
+        if (target == null)
+            return;
 
-        Infect(target);
+        NetworkObject targetNetworkObject =
+            target.GetComponent<NetworkObject>();
+
+        if (targetNetworkObject == null)
+        {
+            Debug.LogError("Target has no NetworkObject!", this);
+            return;
+        }
+
+        InfectRpc(targetNetworkObject);
     }
 
-    private void Infect(Transform target)
+    [Rpc(SendTo.Server)]
+    private void InfectRpc(NetworkObjectReference targetReference)
     {
+        if (!IsServer)
+            return;
+
+        if (!targetReference.TryGet(out NetworkObject target))
+            return;
+
         if (zombiePrefab == null)
         {
             Debug.LogError("Zombie: no zombie prefab assigned.", this);
             return;
         }
 
-        Vector3 spawnPosition = target.position;
+        Vector3 spawnPosition = target.transform.position;
 
-        if (TryGetNavMeshPosition(target.position, out Vector3 navMeshPosition))
-            spawnPosition = navMeshPosition;
+        if (TryGetNavMeshPosition(target.transform.position, out Vector3 navPosition))
+            spawnPosition = navPosition;
 
-        Quaternion spawnRotation = Quaternion.Euler(0f, target.eulerAngles.y, 0f);
+        Quaternion spawnRotation = Quaternion.Euler(
+            0f,
+            target.transform.eulerAngles.y,
+            0f
+        );
 
-        targets.Remove(target);
-        target.gameObject.SetActive(false);
-        Destroy(target.gameObject);
+        targets.Remove(target.transform);
 
-        Instantiate(zombiePrefab, spawnPosition, spawnRotation);
+        target.Despawn(true);
+
+        Zombie newZombie = Instantiate(
+            zombiePrefab,
+            spawnPosition,
+            spawnRotation
+        );
+
+        NetworkObject zombieNetworkObject =
+            newZombie.GetComponent<NetworkObject>();
+
+        zombieNetworkObject.Spawn(true);
+
+        Debug.Log($"Player infected! New zombie: {newZombie.name}");
     }
 
     private Transform GetClosestTarget()
