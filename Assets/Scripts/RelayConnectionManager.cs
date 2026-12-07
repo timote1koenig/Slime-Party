@@ -60,7 +60,7 @@ public class RelayConnectionManager : MonoBehaviour
             await InitializeServices();
 
             Allocation allocation =
-                await RelayService.Instance.CreateAllocationAsync(1);
+                await RelayService.Instance.CreateAllocationAsync(3);
 
             string code =
                 await RelayService.Instance.GetJoinCodeAsync(

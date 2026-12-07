@@ -1,9 +1,11 @@
 using System.Collections;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Netcode;
 
 [RequireComponent(typeof(CharacterController))]
-public class PlayerMovement : MonoBehaviour
+public class PlayerMovement : NetworkBehaviour
 {
     [Header("Input Actions")]
     [SerializeField] private InputActionReference moveAction;
@@ -34,7 +36,6 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("How long movement is locked after each action (seconds). Match your clip lengths.")]
     [SerializeField] private float attackLockTime = 0.8f;
     [SerializeField] private float hitLockTime = 0.5f;
-    [SerializeField] private int attackComboCount = 2;
 
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int InCombatHash = Animator.StringToHash("InCombat");
@@ -58,7 +59,7 @@ public class PlayerMovement : MonoBehaviour
     private Animator animator;
     private Coroutine stunRoutine;
 
-    private bool CanAct => !isDead && !isDizzy && lockTimer <= 0f;
+    private bool CanAct => !isDead && !isDizzy && lockTimer <= 0f && IsOwner;
 
     // ------------------------------------------------------------------
     // Unity lifecycle
@@ -77,18 +78,26 @@ public class PlayerMovement : MonoBehaviour
             cameraViews = GetComponent<CameraViewSwitcher>();
     }
 
-    private void OnEnable()
+    public override void OnNetworkSpawn()
     {
+        if (!IsOwner)
+            return;
+
         Enable(moveAction);
         Enable(jumpAction);
         Enable(sprintAction);
         Enable(attackAction);
         Enable(tauntAction);
         Enable(toggleCombatAction);
+
+        Debug.Log($"Inputs enabled for ClientId: {OwnerClientId}");
     }
 
-    private void OnDisable()
+    public override void OnNetworkDespawn()
     {
+        if (!IsOwner)
+            return;
+
         Disable(moveAction);
         Disable(jumpAction);
         Disable(sprintAction);
@@ -99,6 +108,9 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (!IsSpawned || !IsOwner)
+            return;
+
         if (lockTimer > 0f)
             lockTimer -= Time.deltaTime;
 
@@ -219,15 +231,29 @@ public class PlayerMovement : MonoBehaviour
     // Public API: call these from other scripts (enemies, triggers, UI...)
     // ------------------------------------------------------------------
 
-    public void PerformAttack()
+    [Rpc(SendTo.Server)]
+    private void RequestAttackRpc()
     {
-        if (!CanAct) return;
+        PlayAttackRpc();
+    }
 
+    [Rpc(SendTo.Everyone)]
+    private void PlayAttackRpc()
+    {
         SetCombat(true);
 
-        animator.SetTrigger(AttackHash);
+        if (animator != null)
+            animator.SetTrigger(AttackHash);
+    }
+
+    public void PerformAttack()
+    {
+        if (!CanAct)
+            return;
 
         lockTimer = attackLockTime;
+
+        RequestAttackRpc();
     }
 
     /// <summary>Starts the taunt. It loops until another action cancels it.</summary>
