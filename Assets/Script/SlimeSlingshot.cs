@@ -119,4 +119,10 @@ public class SlimeSlingshot : MonoBehaviour
         CurrentPower = 0f;
         CurrentState = State.Ready;
     }
+    void OnCollisionEnter(Collision collision)
+    {
+        float speed = collision.relativeVelocity.magnitude;
+        if (CurrentState == State.Flying && speed > 5f)
+            SlimeFollowCamera.Shake(Mathf.Clamp(speed * 0.02f, 0.1f, 0.4f), 0.25f);
+    }
 }

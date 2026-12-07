@@ -12,6 +12,18 @@ PrefabInstance:
       propertyPath: points
       value: 200
       objectReference: {fileID: 0}
+    - target: {fileID: 1115615483525598156, guid: f3c0541eeb6350d45babf32ba5d64d47, type: 3}
+      propertyPath: 'hitSounds.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: c2b9adba08b460b4a815a47aafa4845c, type: 3}
+    - target: {fileID: 1115615483525598156, guid: f3c0541eeb6350d45babf32ba5d64d47, type: 3}
+      propertyPath: 'hitSounds.Array.data[1]'
+      value: 
+      objectReference: {fileID: 8300000, guid: d4ffefd6ef54ccf478603af13cd464a3, type: 3}
+    - target: {fileID: 1115615483525598156, guid: f3c0541eeb6350d45babf32ba5d64d47, type: 3}
+      propertyPath: 'hitSounds.Array.data[2]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 9fe4db2b80f396e438f7886846df1811, type: 3}
     - target: {fileID: 1339628666268220504, guid: f3c0541eeb6350d45babf32ba5d64d47, type: 3}
       propertyPath: m_Name
       value: Block_Stone
@@ -62,7 +74,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 6a2f526b8243cc844bd2942882bcc18e, type: 2}
     - target: {fileID: 8766188439449031748, guid: f3c0541eeb6350d45babf32ba5d64d47, type: 3}
       propertyPath: m_Mass
-      value: 3.5
+      value: 1.5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
