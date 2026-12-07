@@ -33,7 +33,7 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
     [SerializeField] private GameObject wallPrefab;
 
     [Header("Generation")]
-    [SerializeField] private bool generateOnStart = true;
+    [SerializeField] private bool generateOnStart = false;
 
     [Header("NavMesh")]
     [Tooltip("PhysicsColliders needs colliders on the floor/wall prefabs. Use RenderMeshes if they have none.")]
@@ -72,10 +72,25 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
 
     public NavMeshSurface navMeshSurface => surface;
 
-    private void Start()
+    /*private void Start()
     {
         if (generateOnStart)
             Generate(width, height, seed, braidChance, extraLoopChance);
+    }*/
+
+    public void GenerateWithSeed(int receivedSeed)
+    {
+        seed = receivedSeed;
+
+        Debug.Log($"[MAZE] Generating maze with seed: {seed}");
+
+        Generate(
+            width,
+            height,
+            seed,
+            braidChance,
+            extraLoopChance
+        );
     }
 
     public IEnumerator WaitUntilReady()
@@ -115,6 +130,8 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
         }
 
         IsReady = false;
+
+        this.seed = seed;
 
         ClearPreviousMaze();
 

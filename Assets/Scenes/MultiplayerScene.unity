@@ -517,6 +517,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MiniGameLauncher
   miniGameScenes:
+  - LeaderBoardScene
   - Zombie
   - FirstMiniGameScene
 --- !u!1 &556009639

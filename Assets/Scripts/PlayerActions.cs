@@ -108,6 +108,9 @@ public class PlayerMovement : NetworkBehaviour
 
     private void Update()
     {
+        if (!IsSpawned || !IsOwner)
+            return;
+
         if (lockTimer > 0f)
             lockTimer -= Time.deltaTime;
 

@@ -155,6 +155,7 @@ MonoBehaviour:
   character2Prefab: {fileID: 6942039802860131971, guid: 0cf73d0ae3180da4cbb845a96dbb984d, type: 3}
   character3Prefab: {fileID: 8244640976567595304, guid: c2dc59e04206e6c43b1a9b5097b201f8, type: 3}
   character4Prefab: {fileID: 8907246044568328770, guid: 1b6af4c8b5fdf3d4c82fc4b0b29a523a, type: 3}
+  mazeBuilder: {fileID: 1139179535}
 --- !u!114 &122205405
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -525,7 +526,7 @@ Transform:
   m_GameObject: {fileID: 1079754023}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0022854868, y: -0.77008605, z: 0.63793045, w: -0.0026575562}
-  m_LocalPosition: {x: 8.325973, y: 29.388163, z: 14.2209}
+  m_LocalPosition: {x: 18.2, y: 43.7, z: 27.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -650,11 +651,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad1556e9744cd3f418ec1ec9db4e524e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MazeBuilder
-  width: 5
-  height: 5
+  width: 10
+  height: 10
   seed: 2
   braidChance: 0.65
-  extraLoopChance: 0.08
+  extraLoopChance: 0.429
   cellSize: 4
   wallHeight: 3
   wallThickness: 0.2
@@ -664,6 +665,7 @@ MonoBehaviour:
   navMeshGeometry: 1
   cameraAnimator: {fileID: 0}
   playersPrefab:
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
   - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
   - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
   - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
