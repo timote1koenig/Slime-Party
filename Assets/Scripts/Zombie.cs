@@ -33,6 +33,32 @@ public class Zombie : NetworkBehaviour
     private NavMeshPath path;
     private float nextAttackTime;
 
+    private bool isShuttingDown = false;
+
+    private void OnDisable()
+    {
+        isShuttingDown = true;
+        StopAllCoroutines();
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        isShuttingDown = true;
+        StopAllCoroutines();
+
+        if (agent != null && agent.enabled)
+            agent.enabled = false;
+    }
+
+    private bool CanUseNavMesh()
+    {
+        return !isShuttingDown &&
+               agent != null &&
+               agent.enabled &&
+               agent.isActiveAndEnabled &&
+               agent.isOnNavMesh;
+    }
+
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -78,11 +104,16 @@ public class Zombie : NetworkBehaviour
 
     private void ChaseClosestTarget()
     {
+        if (isShuttingDown)
+            return;
+
         Transform target = GetClosestTarget();
 
         if (target == null)
             return;
 
+        if (!CanUseNavMesh())
+            return;
         agent.SetDestination(target.position);
 
         if (Time.time >= nextAttackTime && IsInAttackRange(target.position))
@@ -100,6 +131,9 @@ public class Zombie : NetworkBehaviour
     private void Attack(Transform target)
     {
         if (!IsServer)
+            return;
+
+        if (isShuttingDown)
             return;
 
         nextAttackTime = Time.time + attackCooldown;
@@ -125,6 +159,9 @@ public class Zombie : NetworkBehaviour
         if (!IsServer)
             return;
 
+        if (isShuttingDown)
+            return;
+
         if (!targetReference.TryGet(out NetworkObject target))
             return;
 
@@ -144,6 +181,8 @@ public class Zombie : NetworkBehaviour
             target.transform.eulerAngles.y,
             0f
         );
+
+        ZombieWinManager.Instance.RegisterPlayerDeath((int)target.OwnerClientId);
 
         targets.Remove(target.transform);
 
@@ -226,7 +265,7 @@ public class Zombie : NetworkBehaviour
         if (TryGetNavMeshPosition(destination, out Vector3 navMeshPosition))
             destination = navMeshPosition;
 
-        if (!agent.CalculatePath(destination, path) || path.status == NavMeshPathStatus.PathInvalid)
+        if (!CanUseNavMesh() || !agent.CalculatePath(destination, path) || path.status == NavMeshPathStatus.PathInvalid)
             return float.MaxValue;
 
         Vector3[] corners = path.corners;
