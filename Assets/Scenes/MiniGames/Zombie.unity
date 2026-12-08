@@ -150,7 +150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MiniGameManager
   ShowTopMostFoldoutHeaderGroup: 1
-  miniGameSetup: {fileID: 1139179536}
+  miniGameSetup: {fileID: 1139179538}
   miniGameHandler: {fileID: 1139179537}
   character1Prefab: {fileID: 5531703559657220372, guid: 311ce9b5a86459148b6898be0efb1987, type: 3}
   character2Prefab: {fileID: 6942039802860131971, guid: 0cf73d0ae3180da4cbb845a96dbb984d, type: 3}
@@ -616,9 +616,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1139179534}
-  - component: {fileID: 1139179536}
   - component: {fileID: 1139179537}
   - component: {fileID: 1139179535}
+  - component: {fileID: 1139179538}
   m_Layer: 0
   m_Name: MiniGameHandler
   m_TagString: Untagged
@@ -678,6 +678,30 @@ MonoBehaviour:
   - {fileID: 670427396}
   - {fileID: 1119262342}
   - {fileID: 950478801}
+--- !u!114 &1139179537
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1139179533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c06e961a56aa9b4e9c1b277a847b5a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZoobieGameHandler
+--- !u!114 &1139179538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1139179533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dd89f9f0429db141a96ae35557c8242, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieMiniGameSetUp
 --- !u!1 &1162157962
 GameObject:
   m_ObjectHideFlags: 0
@@ -722,18 +746,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07435c5d36259154bacbcacfefa61c8e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
---- !u!114 &1139179537
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1139179533}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c06e961a56aa9b4e9c1b277a847b5a4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ZoobieGameHandler
 --- !u!1 &1817494637
 GameObject:
   m_ObjectHideFlags: 0
