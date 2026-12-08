@@ -1,12 +1,17 @@
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class BlockImpact : MonoBehaviour
 {
-    public AudioClip[] hitSounds;       // 랜덤으로 하나씩 재생
+    public AudioClip[] hitSounds;        // 랜덤으로 하나씩 재생
     public GameObject dustPrefab;
-    public float minImpactSpeed = 2f;   // 이보다 약하면 무시 (살짝 닿는 건 조용히)
-    public float maxImpactSpeed = 10f;  // 이 속도에서 최대 볼륨
-    public float cooldown = 0.15f;      // 소리가 너무 연속으로 나지 않게
+    public AudioMixerGroup sfxGroup;     // 효과음 믹서 그룹 (STEP 2에서 연결)
+
+    [Range(0f, 1f)] public float volume = 1f;
+    [Range(0f, 1f)] public float spatialBlend = 0.2f; // 0 = 거리 상관없이 크게
+    public float minImpactSpeed = 2f;
+    public float maxImpactSpeed = 10f;
+    public float cooldown = 0.15f;
 
     float lastTime = -1f;
 
@@ -23,12 +28,27 @@ public class BlockImpact : MonoBehaviour
         if (hitSounds != null && hitSounds.Length > 0)
         {
             AudioClip clip = hitSounds[Random.Range(0, hitSounds.Length)];
-            AudioSource.PlayClipAtPoint(clip, point, Mathf.Lerp(0.3f, 1f, strength));
+            PlaySound(clip, point, volume * Mathf.Lerp(0.6f, 1f, strength));
         }
 
         if (dustPrefab != null)
-        {
             Instantiate(dustPrefab, point, Quaternion.identity);
-        }
+    }
+
+    void PlaySound(AudioClip clip, Vector3 pos, float vol)
+    {
+        GameObject go = new GameObject("HitSound");
+        go.transform.position = pos;
+
+        AudioSource src = go.AddComponent<AudioSource>();
+        src.clip = clip;
+        src.volume = vol;
+        src.spatialBlend = spatialBlend;
+        src.minDistance = 10f;                    // 이 거리까지는 최대 크기
+        src.pitch = Random.Range(0.9f, 1.1f);     // 음높이 살짝 랜덤 → 덜 반복적
+        src.outputAudioMixerGroup = sfxGroup;
+        src.Play();
+
+        Destroy(go, clip.length + 0.2f);
     }
 }
