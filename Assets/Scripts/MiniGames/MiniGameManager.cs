@@ -8,8 +8,10 @@ public class MiniGameManager : NetworkBehaviour
 {
     [Header("Mini Game")]
     [SerializeField] private MonoBehaviour miniGameSetup;
+    [SerializeField] private MonoBehaviour miniGameHandler;
 
     private IMiniGameSetup MiniGameSetup => miniGameSetup as IMiniGameSetup;
+    private IMiniGameHandler MiniGameHandler => miniGameHandler as IMiniGameHandler;
 
     [Header("Character")]
     [SerializeField] private GameObject character1Prefab;
@@ -22,6 +24,8 @@ public class MiniGameManager : NetworkBehaviour
     private bool hasSpawned;
     private bool isSpawning;
 
+    private static readonly WaitForSeconds _waitForSeconds0_5 = new(0.5f);
+
     public override void OnNetworkSpawn()
     {
         if (!IsServer)
@@ -29,19 +33,13 @@ public class MiniGameManager : NetworkBehaviour
 
         Debug.Log("[MINIGAME] Server initialized.");
 
-        NetworkManager.Singleton.SceneManager.OnLoadEventCompleted
-            += HandleLoadEventCompleted;
+        NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += HandleLoadEventCompleted;
     }
 
     public override void OnNetworkDespawn()
     {
-        if (NetworkManager.Singleton != null &&
-            NetworkManager.Singleton.IsListening &&
-            IsServer)
-        {
-            NetworkManager.Singleton.SceneManager.OnLoadEventCompleted
-                -= HandleLoadEventCompleted;
-        }
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && IsServer)
+            NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= HandleLoadEventCompleted;
     }
 
     private void Update()
@@ -89,6 +87,12 @@ public class MiniGameManager : NetworkBehaviour
             return;
         }
 
+        if (MiniGameHandler == null)
+        {
+            Debug.LogError("[MINIGAME] Mini-game handler is missing or does not implement IMiniGameHandler.");
+            return;
+        }
+
         isSpawning = true;
 
         int seed = Random.Range(1, int.MaxValue);
@@ -115,12 +119,14 @@ public class MiniGameManager : NetworkBehaviour
 
     private IEnumerator WaitForMiniGameAndSpawn()
     {
-        yield return new WaitUntil(() => MiniGameSetup.IsReady && MiniGameSetup.IsReady);
+        Debug.Log("[MINIGAME] Waiting for mini-game setup to be ready..." + MiniGameSetup.IsReady);
+
+        yield return new WaitUntil(() => MiniGameSetup.IsReady);
 
         Debug.Log("[MINIGAME] Level setup is ready.");
 
         // Small additional safety margin.
-        yield return new WaitForSeconds(0.5f);
+        yield return _waitForSeconds0_5;
 
         SpawnPlayers();
     }
@@ -149,8 +155,7 @@ public class MiniGameManager : NetworkBehaviour
             return;
         }
 
-        var connectedClients =
-            new List<ulong>(NetworkManager.Singleton.ConnectedClientsIds);
+        var connectedClients = new List<ulong>(NetworkManager.Singleton.ConnectedClientsIds);
 
         // Make the assignment deterministic.
         connectedClients.Sort();
@@ -197,9 +202,7 @@ public class MiniGameManager : NetworkBehaviour
                 continue;
             }
 
-            Vector3 spawnPosition = spawnPoint.position;
-            Quaternion spawnRotation = spawnPoint.rotation;
-
+            spawnPoint.GetPositionAndRotation(out Vector3 spawnPosition, out Quaternion spawnRotation);
             Debug.Log(
                 $"[MINIGAME SPAWN] Client {clientId} | " +
                 $"Spawn index: {i} | Position: {spawnPosition}"
@@ -210,15 +213,10 @@ public class MiniGameManager : NetworkBehaviour
                 spawnPosition,
                 spawnRotation
             );
-
-            NetworkObject networkObject =
-                character.GetComponent<NetworkObject>();
-
-            if (networkObject == null)
+            
+            if (!character.TryGetComponent<NetworkObject>(out var networkObject))
             {
-                Debug.LogError(
-                    $"[MINIGAME] NetworkObject missing on {character.name}!"
-                );
+                Debug.LogError($"[MINIGAME] NetworkObject missing on {character.name}!");
 
                 Destroy(character);
                 continue;
@@ -242,6 +240,7 @@ public class MiniGameManager : NetworkBehaviour
             );
 
             StartCoroutine(CheckSpawnPosition(networkObject, clientId, spawnPosition));
+            MiniGameHandler.StartMiniGame();
         }
 
         isSpawning = false;
@@ -336,10 +335,8 @@ public class MiniGameManager : NetworkBehaviour
             return;
 
         foreach (NetworkObject character in spawnedCharacters)
-        {
             if (character != null && character.IsSpawned)
                 character.Despawn(true);
-        }
 
         spawnedCharacters.Clear();
 

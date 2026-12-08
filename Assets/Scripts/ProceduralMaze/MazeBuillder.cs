@@ -8,7 +8,7 @@ using System.Collections.Generic;
 
 public class MazeBuilder : MonoBehaviour
 {
-    public bool IsReady { get; private set; } = false;
+    public bool IsReady = false;
 
     [Header("Maze Settings")]
     [SerializeField] private int width = 30;
@@ -79,11 +79,6 @@ public class MazeBuilder : MonoBehaviour
         );
     }
 
-    public IEnumerator WaitUntilReady()
-    {
-        yield return new WaitUntil(() => IsReady);
-    }
-
     public Transform[] Generate(
         int width,
         int height,
@@ -95,21 +90,6 @@ public class MazeBuilder : MonoBehaviour
         {
             Debug.LogError("MazeBuilder: Missing prefabs.");
             return new Transform[] { null, null, null, null };
-        }
-
-        if (playerSpawnTransforms == null || playerSpawnTransforms.Length != 4)
-        {
-            Debug.LogError("MazeBuilder: Exactly 4 player spawn transforms are required.");
-            return new Transform[] { null, null, null, null };
-        }
-
-        foreach (Transform spawn in playerSpawnTransforms)
-        {
-            if (spawn == null)
-            {
-                Debug.LogError("MazeBuilder: A player spawn transform is missing.");
-                return new Transform[] { null, null, null, null };
-            }
         }
 
         IsReady = false;
@@ -195,14 +175,23 @@ public class MazeBuilder : MonoBehaviour
             Debug.Log($"Player Spawn {i + 1} positioned at {spawnPosition}");
         }
 
-        // Spawn zombies
+        // Maze ready
+        IsReady = true;
+
+        Debug.Log("MazeBuilder: Maze generation completed!");
+
+        OnMazeReady?.Invoke();
+    }
+
+    public void SpawnNpc()
+    {
         if (NetworkManager.Singleton.IsServer)
         {
             for (int i = 0; i < playersPrefab.Count; i++)
             {
                 if (playersPrefab[i] == null)
                 {
-                    Debug.LogWarning($"Zombie prefab {i} is null.");
+                    Debug.LogWarning($"NPC prefab {i} is null.");
                     continue;
                 }
 
@@ -219,11 +208,10 @@ public class MazeBuilder : MonoBehaviour
                     zombiePosition,
                     Quaternion.identity
                 );
-                
+
                 if (!zombie.TryGetComponent<NetworkObject>(out var networkObject))
                 {
-                    Debug.LogError($"Zombie prefab {playersPrefab[i].name} has no NetworkObject!");
-
+                    Debug.LogError($"NPC prefab {playersPrefab[i].name} has no NetworkObject!");
                     Destroy(zombie);
                     continue;
                 }
@@ -231,22 +219,22 @@ public class MazeBuilder : MonoBehaviour
                 networkObject.Spawn(true);
 
                 Debug.Log(
-                    $"[MAZE] Zombie spawned: {zombie.name} | " +
+                    $"[MAZE] NPC spawned: {zombie.name} | " +
                     $"NetworkObjectId: {networkObject.NetworkObjectId}"
                 );
             }
         }
+    }
 
-        // Camera animation
+    public void GoToPlayerAnimation()
+    {
         if (cameraAnimator != null)
-            yield return StartCoroutine(cameraAnimator.FinishOrbit(playerSpawnTransforms[0], 2f));
+            StartCoroutine(GoToPlayerAnimationCoroutine());
+    }
 
-        // Maze ready
-        IsReady = true;
-
-        Debug.Log("MazeBuilder: Maze generation completed!");
-
-        OnMazeReady?.Invoke();
+    private IEnumerator GoToPlayerAnimationCoroutine()
+    {
+        yield return cameraAnimator.FinishOrbit(playerSpawnTransforms[0], 2f);
     }
 
     private GameObject CreateFloor(Vector3 position, int width, int height)

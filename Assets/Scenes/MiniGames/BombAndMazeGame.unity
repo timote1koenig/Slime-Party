@@ -129,10 +129,11 @@ GameObject:
   m_Component:
   - component: {fileID: 324601881}
   - component: {fileID: 324601884}
+  - component: {fileID: 324601885}
   - component: {fileID: 324601882}
   - component: {fileID: 324601883}
   m_Layer: 0
-  m_Name: MiniGameSetUp
+  m_Name: MiniGameManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -208,6 +209,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65ca957400278474fb423236cea028ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombMazeMiniGameBehaviour
+--- !u!114 &324601885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 324601880}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16f7088ea2bb9ee418e7f1ebe57b152e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BombMazeMiniGameHandler
 --- !u!1 &573877401
 GameObject:
   m_ObjectHideFlags: 0
@@ -393,50 +406,6 @@ MonoBehaviour:
   orbitDistance: 150
   orbitHeight: 45
   defaultTransitionDuration: 2
---- !u!1 &600903071
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 600903072}
-  - component: {fileID: 600903073}
-  m_Layer: 0
-  m_Name: MiniGameHandler
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &600903072
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 600903071}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &600903073
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 600903071}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 16f7088ea2bb9ee418e7f1ebe57b152e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
 --- !u!1 &662359925
 GameObject:
   m_ObjectHideFlags: 0
@@ -587,7 +556,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MiniGameManager
   ShowTopMostFoldoutHeaderGroup: 1
   miniGameSetup: {fileID: 324601884}
-  levelHandler: {fileID: 600903073}
+  miniGameHandler: {fileID: 324601885}
   character1Prefab: {fileID: 5531703559657220372, guid: 311ce9b5a86459148b6898be0efb1987, type: 3}
   character2Prefab: {fileID: 6942039802860131971, guid: 0cf73d0ae3180da4cbb845a96dbb984d, type: 3}
   character3Prefab: {fileID: 8244640976567595304, guid: c2dc59e04206e6c43b1a9b5097b201f8, type: 3}
@@ -860,5 +829,4 @@ SceneRoots:
   - {fileID: 848327427}
   - {fileID: 2033159319}
   - {fileID: 324601881}
-  - {fileID: 600903072}
   - {fileID: 1028279881}
