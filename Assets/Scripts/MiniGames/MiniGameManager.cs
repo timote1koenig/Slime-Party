@@ -1,25 +1,21 @@
+using UnityEngine;
+using Unity.Netcode;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.Netcode;
-using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class MiniGameManager : NetworkBehaviour
 {
-    [Header("Spawn Provider")]
-    [SerializeField] private MonoBehaviour spawnPointProvider;
+    [Header("Mini Game")]
+    [SerializeField] private MonoBehaviour miniGameSetup;
 
-    private ISpawnPointProvider SpawnProvider =>
-        spawnPointProvider as ISpawnPointProvider;
+    private IMiniGameSetup MiniGameSetup => miniGameSetup as IMiniGameSetup;
 
     [Header("Character")]
     [SerializeField] private GameObject character1Prefab;
     [SerializeField] private GameObject character2Prefab;
     [SerializeField] private GameObject character3Prefab;
     [SerializeField] private GameObject character4Prefab;
-
-    [Header("Maze")]
-    [SerializeField] private MazeBuilder mazeBuilder;
 
     private readonly List<NetworkObject> spawnedCharacters = new();
 
@@ -87,47 +83,41 @@ public class MiniGameManager : NetworkBehaviour
             return;
         }
 
-        if (mazeBuilder == null)
+        if (MiniGameSetup == null)
         {
-            Debug.LogError("[MINIGAME] MazeBuilder is missing!");
+            Debug.LogError("[MINIGAME] Mini-game setup is missing or does not implement IMiniGameSetup.");
             return;
         }
 
         isSpawning = true;
 
-        GenerateMultiplayerMaze();
-        StartCoroutine(WaitForMazeAndSpawn());
-    }
-
-    private void GenerateMultiplayerMaze()
-    {
-        int randomSeed = Random.Range(1, int.MaxValue);
-
-        Debug.Log($"[MAZE] Generated seed: {randomSeed}");
-
-        // Generate the maze on the server.
-        mazeBuilder.GenerateWithSeed(randomSeed);
-
-        // Send the same seed to every client.
-        GenerateMazeClientRpc(randomSeed);
+        int seed = Random.Range(1, int.MaxValue);
+        Debug.Log($"[MINIGAME] Setup seed: {seed}");
+        MiniGameSetup.Setup(seed);
+        SetupMiniGameClientRpc(seed);
+        StartCoroutine(WaitForMiniGameAndSpawn());
     }
 
     [ClientRpc]
-    private void GenerateMazeClientRpc(int receivedSeed)
+    private void SetupMiniGameClientRpc(int seed)
     {
         if (IsServer)
             return;
 
-        Debug.Log($"[MAZE] Received seed: {receivedSeed}");
+        if (MiniGameSetup == null)
+        {
+            Debug.LogError("[MINIGAME] Mini-game setup is missing or does not implement IMiniGameSetup.");
+            return;
+        }
 
-        mazeBuilder.GenerateWithSeed(receivedSeed);
+        MiniGameSetup.Setup(seed);
     }
 
-    private IEnumerator WaitForMazeAndSpawn()
+    private IEnumerator WaitForMiniGameAndSpawn()
     {
-        yield return mazeBuilder.WaitUntilReady();
+        yield return new WaitUntil(() => MiniGameSetup.IsReady && MiniGameSetup.IsReady);
 
-        Debug.Log("[MINIGAME] Server maze is ready.");
+        Debug.Log("[MINIGAME] Level setup is ready.");
 
         // Small additional safety margin.
         yield return new WaitForSeconds(0.5f);
@@ -140,14 +130,7 @@ public class MiniGameManager : NetworkBehaviour
         if (!IsServer || hasSpawned)
             return;
 
-        if (SpawnProvider == null)
-        {
-            Debug.LogError("[MINIGAME] Invalid SpawnPointProvider!");
-            isSpawning = false;
-            return;
-        }
-
-        Transform[] spawnPoints = SpawnProvider.SpawnPoints;
+        Transform[] spawnPoints = MiniGameSetup.SpawnPoints;
 
         if (spawnPoints == null || spawnPoints.Length < 4)
         {

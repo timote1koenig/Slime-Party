@@ -1,16 +1,14 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using Unity.AI.Navigation;
-using Unity.Netcode;
 using UnityEngine;
+using Unity.Netcode;
 using UnityEngine.AI;
+using System.Collections;
+using Unity.AI.Navigation;
+using System.Collections.Generic;
 
-[DefaultExecutionOrder(-10)]
-public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
+public class MazeBuilder : MonoBehaviour
 {
     public bool IsReady { get; private set; } = false;
-    public Transform[] SpawnPoints => playerSpawnTransforms;
 
     [Header("Maze Settings")]
     [SerializeField] private int width = 30;
@@ -32,14 +30,9 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
     [SerializeField] private GameObject floorPrefab;
     [SerializeField] private GameObject wallPrefab;
 
-    [Header("Generation")]
-    [SerializeField] private bool generateOnStart = false;
-
     [Header("NavMesh")]
     [Tooltip("PhysicsColliders needs colliders on the floor/wall prefabs. Use RenderMeshes if they have none.")]
-    [SerializeField]
-    private NavMeshCollectGeometry navMeshGeometry =
-        NavMeshCollectGeometry.PhysicsColliders;
+    [SerializeField] private NavMeshCollectGeometry navMeshGeometry = NavMeshCollectGeometry.PhysicsColliders;
 
     [Header("Camera Animation")]
     [SerializeField] private MazeCameraAnimator cameraAnimator;
@@ -50,8 +43,7 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
     [Header("Player Spawn Points")]
     [SerializeField] private Transform[] playerSpawnTransforms = new Transform[4];
 
-    private static readonly WaitForSeconds _mazeBuilderWaitForSeconds =
-        new(0.005f);
+    private static readonly WaitForSeconds _mazeBuilderWaitForSeconds = new(0.005f);
 
     private Transform generatedRoot;
     private NavMeshSurface surface;
@@ -70,21 +62,15 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
     public float CellSize => cellSize;
     public float WallHeight => wallHeight;
 
-    public NavMeshSurface navMeshSurface => surface;
+    public NavMeshSurface NavMeshSurface => surface;
 
-    /*private void Start()
-    {
-        if (generateOnStart)
-            Generate(width, height, seed, braidChance, extraLoopChance);
-    }*/
-
-    public void GenerateWithSeed(int receivedSeed)
+    public Transform[] GenerateWithSeed(int receivedSeed)
     {
         seed = receivedSeed;
 
         Debug.Log($"[MAZE] Generating maze with seed: {seed}");
 
-        Generate(
+        return Generate(
             width,
             height,
             seed,
@@ -98,7 +84,7 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
         yield return new WaitUntil(() => IsReady);
     }
 
-    public void Generate(
+    public Transform[] Generate(
         int width,
         int height,
         int seed,
@@ -108,16 +94,13 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
         if (floorPrefab == null || wallPrefab == null)
         {
             Debug.LogError("MazeBuilder: Missing prefabs.");
-            return;
+            return new Transform[] { null, null, null, null };
         }
 
-        if (playerSpawnTransforms == null ||
-            playerSpawnTransforms.Length != 4)
+        if (playerSpawnTransforms == null || playerSpawnTransforms.Length != 4)
         {
-            Debug.LogError(
-                "MazeBuilder: Exactly 4 player spawn transforms are required."
-            );
-            return;
+            Debug.LogError("MazeBuilder: Exactly 4 player spawn transforms are required.");
+            return new Transform[] { null, null, null, null };
         }
 
         foreach (Transform spawn in playerSpawnTransforms)
@@ -125,7 +108,7 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
             if (spawn == null)
             {
                 Debug.LogError("MazeBuilder: A player spawn transform is missing.");
-                return;
+                return new Transform[] { null, null, null, null };
             }
         }
 
@@ -160,25 +143,16 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
         // Generate enough positions for players AND zombies
         int totalSpawnCount = 4 + playersPrefab.Count;
 
-        spawnCells = MazeGenerator.GenerateSpawns(
-            maze,
-            totalSpawnCount,
-            seed,
-            8,
-            2
-        );
+        spawnCells = MazeGenerator.GenerateSpawns(maze, totalSpawnCount, seed, 8, 2);
 
         if (cameraAnimator != null)
             cameraAnimator.BeginOrbit(center);
 
         StartCoroutine(BuildMaze(maze, width, height, center));
+        return playerSpawnTransforms;
     }
 
-    private IEnumerator BuildMaze(
-        MazeData maze,
-        int width,
-        int height,
-        Vector3 center)
+    private IEnumerator BuildMaze(MazeData maze, int width, int height, Vector3 center)
     {
         CreateFloor(center, width, height);
 
@@ -188,44 +162,18 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
             {
                 yield return _mazeBuilderWaitForSeconds;
 
-                Vector3 cellPosition = transform.position +
-                    new Vector3(x * cellSize, 0f, z * cellSize);
+                Vector3 cellPosition = transform.position + new Vector3(x * cellSize, 0f, z * cellSize);
 
                 MazeWall walls = maze.GetCell(x, z).Walls;
 
-                if (z == height - 1 ||
-                    (walls & MazeWall.North) != 0)
-                {
-                    CreateWall(
-                        cellPosition + Vector3.forward * (cellSize / 2f),
-                        Quaternion.identity
-                    );
-                }
-
-                if (x == width - 1 ||
-                    (walls & MazeWall.East) != 0)
-                {
-                    CreateWall(
-                        cellPosition + Vector3.right * (cellSize / 2f),
-                        Quaternion.Euler(0f, 90f, 0f)
-                    );
-                }
-
+                if (z == height - 1 || (walls & MazeWall.North) != 0)
+                    CreateWall(cellPosition + Vector3.forward * (cellSize / 2f), Quaternion.identity);
+                if (x == width - 1 || (walls & MazeWall.East) != 0)
+                    CreateWall(cellPosition + Vector3.right * (cellSize / 2f), Quaternion.Euler(0f, 90f, 0f));
                 if (z == 0)
-                {
-                    CreateWall(
-                        cellPosition - Vector3.forward * (cellSize / 2f),
-                        Quaternion.identity
-                    );
-                }
-
+                    CreateWall(cellPosition - Vector3.forward * (cellSize / 2f), Quaternion.identity);
                 if (x == 0)
-                {
-                    CreateWall(
-                        cellPosition - Vector3.right * (cellSize / 2f),
-                        Quaternion.Euler(0f, 90f, 0f)
-                    );
-                }
+                    CreateWall(cellPosition - Vector3.right * (cellSize / 2f), Quaternion.Euler(0f, 90f, 0f));
             }
         }
 
@@ -243,12 +191,8 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
                 spawnCells[i].y * cellSize
             );
 
-            spawn.position = spawnPosition;
-            spawn.rotation = Quaternion.identity;
-
-            Debug.Log(
-                $"Player Spawn {i + 1} positioned at {spawnPosition}"
-            );
+            spawn.SetPositionAndRotation(spawnPosition, Quaternion.identity);
+            Debug.Log($"Player Spawn {i + 1} positioned at {spawnPosition}");
         }
 
         // Spawn zombies
@@ -275,15 +219,10 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
                     zombiePosition,
                     Quaternion.identity
                 );
-
-                NetworkObject networkObject =
-                    zombie.GetComponent<NetworkObject>();
-
-                if (networkObject == null)
+                
+                if (!zombie.TryGetComponent<NetworkObject>(out var networkObject))
                 {
-                    Debug.LogError(
-                        $"Zombie prefab {playersPrefab[i].name} has no NetworkObject!"
-                    );
+                    Debug.LogError($"Zombie prefab {playersPrefab[i].name} has no NetworkObject!");
 
                     Destroy(zombie);
                     continue;
@@ -300,14 +239,7 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
 
         // Camera animation
         if (cameraAnimator != null)
-        {
-            yield return StartCoroutine(
-                cameraAnimator.FinishOrbit(
-                    playerSpawnTransforms[0],
-                    2f
-                )
-            );
-        }
+            yield return StartCoroutine(cameraAnimator.FinishOrbit(playerSpawnTransforms[0], 2f));
 
         // Maze ready
         IsReady = true;
@@ -317,10 +249,7 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
         OnMazeReady?.Invoke();
     }
 
-    private GameObject CreateFloor(
-        Vector3 position,
-        int width,
-        int height)
+    private GameObject CreateFloor(Vector3 position, int width, int height)
     {
         GameObject floor = Instantiate(
             floorPrefab,
@@ -329,11 +258,7 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
             generatedRoot
         );
 
-        floor.transform.localScale = new Vector3(
-            width * 0.4f,
-            0f,
-            height * 0.4f
-        );
+        floor.transform.localScale = new Vector3(width * 0.4f, 0f, height * 0.4f);
 
         return floor;
     }
@@ -347,11 +272,7 @@ public class MazeBuilder : MonoBehaviour, ISpawnPointProvider
             generatedRoot
         );
 
-        wall.transform.localScale = new Vector3(
-            cellSize,
-            wallHeight,
-            wallThickness
-        );
+        wall.transform.localScale = new Vector3(cellSize, wallHeight, wallThickness);
     }
 
     private void ClearPreviousMaze()

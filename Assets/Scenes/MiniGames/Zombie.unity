@@ -150,12 +150,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MiniGameManager
   ShowTopMostFoldoutHeaderGroup: 1
-  spawnPointProvider: {fileID: 1139179535}
+  miniGameSetup: {fileID: 1139179536}
   character1Prefab: {fileID: 5531703559657220372, guid: 311ce9b5a86459148b6898be0efb1987, type: 3}
   character2Prefab: {fileID: 6942039802860131971, guid: 0cf73d0ae3180da4cbb845a96dbb984d, type: 3}
   character3Prefab: {fileID: 8244640976567595304, guid: c2dc59e04206e6c43b1a9b5097b201f8, type: 3}
   character4Prefab: {fileID: 8907246044568328770, guid: 1b6af4c8b5fdf3d4c82fc4b0b29a523a, type: 3}
-  mazeBuilder: {fileID: 1139179535}
 --- !u!114 &122205405
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -616,9 +615,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1139179534}
+  - component: {fileID: 1139179536}
   - component: {fileID: 1139179535}
   m_Layer: 0
-  m_Name: MapManager
+  m_Name: MiniGameSetUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -661,7 +661,6 @@ MonoBehaviour:
   wallThickness: 0.2
   floorPrefab: {fileID: 4424280597332156990, guid: 86df354c9a587b9429f9d3cafd4bc727, type: 3}
   wallPrefab: {fileID: 7344145066455357392, guid: 40ab45c76daf78b4ea385cc71964c723, type: 3}
-  generateOnStart: 1
   navMeshGeometry: 1
   cameraAnimator: {fileID: 0}
   playersPrefab:

@@ -540,6 +540,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MiniGameLauncher
   miniGameScenes:
   - Zombie
+  - BombAndMazeGame
   - FirstMiniGameScene
 --- !u!114 &493667156
 MonoBehaviour:

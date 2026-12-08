@@ -1,0 +1,25 @@
+using UnityEngine;
+
+[RequireComponent(typeof(MazeBuilder))]
+public class ZombieMiniGameSetUp : MonoBehaviour, IMiniGameSetup
+{
+    private MazeBuilder mazeBuilder;
+
+    private Transform[] playerSpawnTransforms = new Transform[4];
+
+    public Transform[] SpawnPoints => playerSpawnTransforms;
+
+    private bool ready = false;
+    public bool IsReady => ready;
+
+    private void Awake()
+    {
+        mazeBuilder = GetComponent<MazeBuilder>();
+    }
+
+    public void Setup(int seed)
+    {
+        playerSpawnTransforms = mazeBuilder.GenerateWithSeed(seed);
+        ready = true;
+    }
+}
