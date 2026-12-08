@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 [RequireComponent(typeof(MazeBuilder))]
 public class ZombieMiniGameSetUp : MonoBehaviour, IMiniGameSetup
@@ -20,6 +21,12 @@ public class ZombieMiniGameSetUp : MonoBehaviour, IMiniGameSetup
     public void Setup(int seed)
     {
         playerSpawnTransforms = mazeBuilder.GenerateWithSeed(seed);
+        StartCoroutine(WaitUntilReady());
+    }
+
+    private IEnumerator WaitUntilReady()
+    {
+        yield return new WaitUntil(() => mazeBuilder.IsReady);
         ready = true;
     }
 }
