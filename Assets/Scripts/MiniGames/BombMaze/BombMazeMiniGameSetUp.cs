@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(MazeBuilder))]
@@ -20,6 +21,12 @@ public class BombMazeMiniGameSetUp : MonoBehaviour, IMiniGameSetup
     public void Setup(int seed)
     {
         playerSpawnTransforms = mazeBuilder.GenerateWithSeed(seed);
+        StartCoroutine(WaitUntilReady());
+    }
+
+    private IEnumerator WaitUntilReady()
+    {
+        yield return new WaitUntil(() => mazeBuilder.IsReady);
         ready = true;
     }
 }
