@@ -18,10 +18,13 @@ EditorBuildSettings:
     path: Assets/Scenes/SecondMiniGameScene.unity
     guid: 396f92f2f66f4974e823f822238f1a11
   - enabled: 1
-    path: Assets/Scenes/Zombie.unity
+    path: Assets/Scenes/MiniGames/Zombie.unity
     guid: 96f10034530c52c4ab8529ef067737ba
   - enabled: 1
     path: Assets/Scenes/LeaderBoardScene.unity
     guid: 9cd1f48a8b96c164e99cde861d0e725c
+  - enabled: 1
+    path: Assets/Scenes/MiniGames/BombAndMazeGame.unity
+    guid: 86ddfca5888dce74a8abc4c773a3c419
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

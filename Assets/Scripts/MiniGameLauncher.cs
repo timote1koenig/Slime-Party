@@ -1,5 +1,5 @@
-using Unity.Netcode;
 using UnityEngine;
+using Unity.Netcode;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 
@@ -20,10 +20,12 @@ public class MiniGameLauncher : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
     }
+
     public void LoadNextGame()
     {
         LoadMiniGame();
     }
+
     private void LoadMiniGame()
     {
         if (NetworkManager.Singleton == null)

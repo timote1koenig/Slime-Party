@@ -519,6 +519,7 @@ MonoBehaviour:
   miniGameScenes:
   - LeaderBoardScene
   - Zombie
+  - BombAndMazeGame
   - FirstMiniGameScene
 --- !u!1 &556009639
 GameObject:
