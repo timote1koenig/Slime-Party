@@ -12,25 +12,25 @@ public class PlayerManager : NetworkBehaviour
 
     public IReadOnlyDictionary<ulong, NetworkPlayer> Players => players;
 
-    public NetworkVariable<int> ScorePlayer1 = new(
+    private NetworkVariable<int> ScorePlayer1 = new(
         0,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
     );
 
-    public NetworkVariable<int> ScorePlayer2 = new(
+    private NetworkVariable<int> ScorePlayer2 = new(
         0,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
     );
 
-    public NetworkVariable<int> ScorePlayer3 = new(
+    private NetworkVariable<int> ScorePlayer3 = new(
         0,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
     );
 
-    public NetworkVariable<int> ScorePlayer4 = new(
+    private NetworkVariable<int> ScorePlayer4 = new(
         0,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
