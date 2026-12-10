@@ -26,7 +26,8 @@ public class Snowball : MonoBehaviour
             (other.tag)
             {
                 case "Player":
-                    playerNetworkObject = other.GetComponent<NetworkObject>();
+                Debug.Log("Player hit by snowball!");
+                playerNetworkObject = other.GetComponent<NetworkObject>();
                     
                     if (playerNetworkObject != null && playerNetworkObject.IsOwner)
                     {
