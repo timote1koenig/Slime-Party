@@ -11,25 +11,12 @@ using UnityEngine;
 
 public class RelayConnectionManager : MonoBehaviour
 {
-    public static RelayConnectionManager Instance { get; private set; }
     private string joinCode = "";
     private string status = "";
     [SerializeField] private TMP_InputField joinCodeInput;
     [SerializeField] private RelayUI relay;
 
     private bool isConnecting = false;
-
-    private void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
-    }
 
     private async Task InitializeServices()
     {
@@ -60,7 +47,7 @@ public class RelayConnectionManager : MonoBehaviour
             await InitializeServices();
 
             Allocation allocation =
-                await RelayService.Instance.CreateAllocationAsync(1);
+                await RelayService.Instance.CreateAllocationAsync(3);
 
             string code =
                 await RelayService.Instance.GetJoinCodeAsync(

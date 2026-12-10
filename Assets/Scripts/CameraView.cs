@@ -11,6 +11,7 @@ public enum CameraViewMode
 public class CameraViewSwitcher : MonoBehaviour
 {
     [Header("References")]
+    [SerializeField] private Camera cam;
     [Tooltip("Used for first person (empty object at eye height, child of the player). Also the orbit pivot in third person.")]
     [SerializeField] private Transform headPoint;
     [Tooltip("Used for third person: only its distance from the head point is used as the orbit distance.")]
@@ -37,7 +38,6 @@ public class CameraViewSwitcher : MonoBehaviour
     public float Yaw => yaw;
 
     private CameraViewMode mode;
-    private Camera cam;
 
     private Vector3 originalPosition;
     private Vector3 originalOffset;
@@ -54,15 +54,9 @@ public class CameraViewSwitcher : MonoBehaviour
 
     private void Awake()
     {
+        if (cam == null) return;
 
-        if (startMode == CameraViewMode.Original)
-        {
-            originalNearClip = Camera.main.nearClipPlane;
-            cam = Camera.main;
-            return;
-        }
-
-        if (cam == null) cam = new GameObject("Camera").AddComponent<Camera>();
+        originalNearClip = cam.nearClipPlane;
     }
 
     private void OnEnable()
@@ -77,6 +71,8 @@ public class CameraViewSwitcher : MonoBehaviour
 
     private void Start()
     {
+        if (cam == null) return;
+        
         originalPosition = cam.transform.position;
         originalOffset = cam.transform.position - transform.position;
         originalRotation = cam.transform.rotation;
@@ -112,6 +108,7 @@ public class CameraViewSwitcher : MonoBehaviour
             rotation = Quaternion.Slerp(fromRotation, rotation, t);
         }
 
+        if (cam == null) return;
         cam.transform.SetPositionAndRotation(position, rotation);
     }
 

@@ -1,9 +1,15 @@
+using System;
 using UnityEngine;
+using Unity.Netcode;
+using UnityEngine.AI;
 using System.Collections;
+using Unity.AI.Navigation;
 using System.Collections.Generic;
 
 public class MazeBuilder : MonoBehaviour
 {
+    public bool IsReady = false;
+
     [Header("Maze Settings")]
     [SerializeField] private int width = 30;
     [SerializeField] private int height = 30;
@@ -24,21 +30,28 @@ public class MazeBuilder : MonoBehaviour
     [SerializeField] private GameObject floorPrefab;
     [SerializeField] private GameObject wallPrefab;
 
-    [Header("Generation")]
-    [SerializeField] private bool generateOnStart = true;
+    [Header("NavMesh")]
+    [Tooltip("PhysicsColliders needs colliders on the floor/wall prefabs. Use RenderMeshes if they have none.")]
+    [SerializeField] private NavMeshCollectGeometry navMeshGeometry = NavMeshCollectGeometry.PhysicsColliders;
 
     [Header("Camera Animation")]
     [SerializeField] private MazeCameraAnimator cameraAnimator;
 
-    [Header("Player Spawn")]
-    [SerializeField] List<GameObject>playersPrefab;
+    [Header("Zombie Spawn")]
+    [SerializeField] private List<GameObject> playersPrefab;
+
+    [Header("Player Spawn Points")]
+    [SerializeField] private Transform[] playerSpawnTransforms = new Transform[4];
 
     private static readonly WaitForSeconds _mazeBuilderWaitForSeconds = new(0.005f);
 
     private Transform generatedRoot;
+    private NavMeshSurface surface;
     private List<Vector2Int> spawnCells;
 
-    // for GUI debugging
+    public event Action OnMazeReady;
+
+    // GUI debugging
     public int Width => width;
     public int Height => height;
     public int Seed => seed;
@@ -49,19 +62,39 @@ public class MazeBuilder : MonoBehaviour
     public float CellSize => cellSize;
     public float WallHeight => wallHeight;
 
-    private void Start()
+    public NavMeshSurface NavMeshSurface => surface;
+
+    public Transform[] GenerateWithSeed(int receivedSeed)
     {
-        if (generateOnStart)
-            Generate(width, height, seed, braidChance, extraLoopChance);
+        seed = receivedSeed;
+
+        Debug.Log($"[MAZE] Generating maze with seed: {seed}");
+
+        return Generate(
+            width,
+            height,
+            seed,
+            braidChance,
+            extraLoopChance
+        );
     }
 
-    public void Generate(int width, int height, int seed, float braidChance, float extraLoopChance)
+    public Transform[] Generate(
+        int width,
+        int height,
+        int seed,
+        float braidChance,
+        float extraLoopChance)
     {
         if (floorPrefab == null || wallPrefab == null)
         {
             Debug.LogError("MazeBuilder: Missing prefabs.");
-            return;
+            return new Transform[] { null, null, null, null };
         }
+
+        IsReady = false;
+
+        this.seed = seed;
 
         ClearPreviousMaze();
 
@@ -76,13 +109,27 @@ public class MazeBuilder : MonoBehaviour
         generatedRoot = new GameObject("GeneratedMaze").transform;
         generatedRoot.SetParent(transform, false);
 
-        Vector3 center = new((width * cellSize) / 2f - (cellSize / 2f), 0f, (height * cellSize) / 2f - (cellSize / 2f));
+        // NavMeshSurface on the generated root
+        surface = generatedRoot.gameObject.AddComponent<NavMeshSurface>();
+        surface.collectObjects = CollectObjects.Children;
+        surface.useGeometry = navMeshGeometry;
 
-        spawnCells = MazeGenerator.GenerateSpawns(maze, playersPrefab.Count, seed, 12, 2);
+        Vector3 center = new(
+            (width * cellSize) / 2f - (cellSize / 2f),
+            0f,
+            (height * cellSize) / 2f - (cellSize / 2f)
+        );
 
-        cameraAnimator.BeginOrbit(center);
+        // Generate enough positions for players AND zombies
+        int totalSpawnCount = 4 + playersPrefab.Count;
+
+        spawnCells = MazeGenerator.GenerateSpawns(maze, totalSpawnCount, seed, 8, 2);
+
+        if (cameraAnimator != null)
+            cameraAnimator.BeginOrbit(center);
 
         StartCoroutine(BuildMaze(maze, width, height, center));
+        return playerSpawnTransforms;
     }
 
     private IEnumerator BuildMaze(MazeData maze, int width, int height, Vector3 center)
@@ -94,6 +141,7 @@ public class MazeBuilder : MonoBehaviour
             for (int z = 0; z < height; z++)
             {
                 yield return _mazeBuilderWaitForSeconds;
+
                 Vector3 cellPosition = transform.position + new Vector3(x * cellSize, 0f, z * cellSize);
 
                 MazeWall walls = maze.GetCell(x, z).Walls;
@@ -109,24 +157,108 @@ public class MazeBuilder : MonoBehaviour
             }
         }
 
-        List<GameObject> players = new();
+        // Build NavMesh
+        surface.BuildNavMesh();
 
-        for (int i = 0; i < playersPrefab.Count; i++)
-            players.Add(Instantiate(playersPrefab[i], new Vector3(spawnCells[i].x * cellSize, 0f, spawnCells[i].y * cellSize), Quaternion.identity, generatedRoot));
+        // Position the 4 player spawn transforms
+        for (int i = 0; i < playerSpawnTransforms.Length; i++)
+        {
+            Transform spawn = playerSpawnTransforms[i];
 
-        yield return StartCoroutine(cameraAnimator.FinishOrbit(players[0].transform, 2f));
+            Vector3 spawnPosition = transform.position + new Vector3(
+                spawnCells[i].x * cellSize,
+                0f,
+                spawnCells[i].y * cellSize
+            );
+
+            spawn.SetPositionAndRotation(spawnPosition, Quaternion.identity);
+            Debug.Log($"Player Spawn {i + 1} positioned at {spawnPosition}");
+        }
+
+        // Maze ready
+        IsReady = true;
+
+        Debug.Log("MazeBuilder: Maze generation completed!");
+
+        OnMazeReady?.Invoke();
     }
 
-    private void CreateFloor(Vector3 position, int width, int height)
+    public void SpawnNpc()
     {
-        GameObject floor = Instantiate(floorPrefab, position, Quaternion.identity, generatedRoot);
+        if (NetworkManager.Singleton.IsServer)
+        {
+            for (int i = 0; i < playersPrefab.Count; i++)
+            {
+                if (playersPrefab[i] == null)
+                {
+                    Debug.LogWarning($"NPC prefab {i} is null.");
+                    continue;
+                }
+
+                int spawnIndex = 4 + i;
+
+                Vector3 zombiePosition = transform.position + new Vector3(
+                    spawnCells[spawnIndex].x * cellSize,
+                    0f,
+                    spawnCells[spawnIndex].y * cellSize
+                );
+
+                GameObject zombie = Instantiate(
+                    playersPrefab[i],
+                    zombiePosition,
+                    Quaternion.identity
+                );
+
+                if (!zombie.TryGetComponent<NetworkObject>(out var networkObject))
+                {
+                    Debug.LogError($"NPC prefab {playersPrefab[i].name} has no NetworkObject!");
+                    Destroy(zombie);
+                    continue;
+                }
+
+                networkObject.Spawn(true);
+
+                Debug.Log(
+                    $"[MAZE] NPC spawned: {zombie.name} | " +
+                    $"NetworkObjectId: {networkObject.NetworkObjectId}"
+                );
+            }
+        }
+    }
+
+    public void GoToPlayerAnimation()
+    {
+        if (cameraAnimator != null)
+            StartCoroutine(GoToPlayerAnimationCoroutine());
+    }
+
+    private IEnumerator GoToPlayerAnimationCoroutine()
+    {
+        yield return cameraAnimator.FinishOrbit(playerSpawnTransforms[0], 2f);
+    }
+
+    private GameObject CreateFloor(Vector3 position, int width, int height)
+    {
+        GameObject floor = Instantiate(
+            floorPrefab,
+            position,
+            Quaternion.identity,
+            generatedRoot
+        );
 
         floor.transform.localScale = new Vector3(width * 0.4f, 0f, height * 0.4f);
+
+        return floor;
     }
 
     private void CreateWall(Vector3 position, Quaternion rotation)
     {
-        GameObject wall = Instantiate(wallPrefab, position + Vector3.up * (wallHeight / 2f), rotation, generatedRoot);
+        GameObject wall = Instantiate(
+            wallPrefab,
+            position + Vector3.up * (wallHeight / 2f),
+            rotation,
+            generatedRoot
+        );
 
         wall.transform.localScale = new Vector3(cellSize, wallHeight, wallThickness);
     }

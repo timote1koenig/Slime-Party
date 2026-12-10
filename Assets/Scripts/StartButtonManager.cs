@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,6 +9,17 @@ public class StartButtonManager : MonoBehaviour
     private void Awake()
     {
         button = GetComponent<Button>();
+    }
+
+    private void Start()
+    {
+        if (button == null)
+        {
+            Debug.LogError("Button component not found on StartButtonManager GameObject.");
+            return;
+        }
+        if (!NetworkManager.Singleton.IsServer)
+            button.gameObject.SetActive(false);
     }
 
     private void OnEnable()
