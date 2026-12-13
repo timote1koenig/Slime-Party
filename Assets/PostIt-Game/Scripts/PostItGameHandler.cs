@@ -51,13 +51,13 @@ public class PostItGameHandler : NetworkBehaviour, IMiniGameHandler
     [Header("Ground post-its")]
     [SerializeField] private float groundLifetime = 8f;
     [SerializeField] private int maxGroundPostIts = 40;
-    [SerializeField] private Vector2 dropDistance = new(0.9f, 1.8f);
-    [SerializeField] private float groundNoteSize = 0.45f;
+    [SerializeField] private Vector2 dropDistance = new(1.3f, 2.4f);
+    [SerializeField] private float groundNoteSize = 0.6f;
     [SerializeField] private Transform groundVisualRoot;
 
     [Header("Contact")]
-    [SerializeField] private float pickupRadius = 0.9f;
-    [SerializeField] private float stickRadius = 1.15f;
+    [SerializeField] private float pickupRadius = 1.2f;
+    [SerializeField] private float stickRadius = 1.6f;
     [SerializeField] private float invulnerableTime = 1.5f;
     [SerializeField] private float stickCooldown = 0.35f;
 
@@ -208,7 +208,7 @@ public class PostItGameHandler : NetworkBehaviour, IMiniGameHandler
 
                 Vector3 a = attacker.transform.position;
                 Vector3 v = victim.transform.position;
-                if (FlatDistance(a, v) > stickRadius || Mathf.Abs(a.y - v.y) > 1.2f) continue;
+                if (FlatDistance(a, v) > stickRadius || Mathf.Abs(a.y - v.y) > 1.8f) continue;
 
                 if (!victim.ServerTryAddNote(PostItVisuals.PlayerCode(attacker.PlayerIndex))) continue;
 

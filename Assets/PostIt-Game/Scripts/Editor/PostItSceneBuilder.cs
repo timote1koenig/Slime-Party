@@ -27,6 +27,11 @@ public static class PostItSceneBuilder
     private const string HudRootName = "PostIt_HUD";
     private const string OldRootName = "_OldPrototype (disabled)";
 
+    // Slimes are bigger in this mini game so they read well from the top camera.
+    private const float PlayerScale = 1.5f;
+    private const float PlayerWalkSpeed = 5f;
+    private const float PlayerSprintSpeed = 8f;
+
     // Same colors / order as the other mini games (MiniGameManager character 1..4).
     private static readonly string[] BaseSlimePrefabs =
     {
@@ -123,6 +128,8 @@ public static class PostItSceneBuilder
         if (!player.TryGetComponent<PostItBody>(out _))
             player.AddComponent<PostItBody>();
 
+        player.transform.localScale = Vector3.one * PlayerScale;
+
         // Left click attack locks movement and middle click changes stance: not needed here.
         var movement = player.GetComponent<PlayerMovement>();
         if (movement != null)
@@ -130,6 +137,8 @@ public static class PostItSceneBuilder
             var so = new SerializedObject(movement);
             ClearReference(so, "attackAction");
             ClearReference(so, "toggleCombatAction");
+            SetFloat(so, "walkSpeed", PlayerWalkSpeed);
+            SetFloat(so, "sprintSpeed", PlayerSprintSpeed);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
@@ -138,6 +147,12 @@ public static class PostItSceneBuilder
     {
         SerializedProperty p = so.FindProperty(property);
         if (p != null) p.objectReferenceValue = null;
+    }
+
+    private static void SetFloat(SerializedObject so, string property, float value)
+    {
+        SerializedProperty p = so.FindProperty(property);
+        if (p != null) p.floatValue = value;
     }
 
     private static void RegisterNetworkPrefabs(GameObject[] prefabs)
@@ -449,7 +464,7 @@ public static class PostItSceneBuilder
         camera.gameObject.tag = "MainCamera";
         camera.transform.position = new Vector3(0f, 19f, -17.5f);
         camera.transform.LookAt(new Vector3(0f, 0f, -0.5f));
-        camera.fieldOfView = 38f;
+        camera.fieldOfView = 33f;
         camera.clearFlags = CameraClearFlags.SolidColor;
         camera.backgroundColor = new Color(0.16f, 0.14f, 0.19f);
         camera.nearClipPlane = 0.3f;
