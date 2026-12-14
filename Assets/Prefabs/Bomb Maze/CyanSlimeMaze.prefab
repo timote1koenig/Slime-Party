@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5680180031100222011
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8870070216501815479, guid: d8fc412d9fdc81e4ca1094fa4d185e23, type: 3}
+      propertyPath: m_Name
+      value: CyanSlimeMaze
+      objectReference: {fileID: 0}
+    - target: {fileID: 8425632282093002916, guid: d8fc412d9fdc81e4ca1094fa4d185e23, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 201611771
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d8fc412d9fdc81e4ca1094fa4d185e23, type: 3}
+--- !u!1 &5680180031100222001 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8870070216501815479, guid: d8fc412d9fdc81e4ca1094fa4d185e23, type: 3}
+  m_PrefabInstance: {fileID: 5680180031100222011}
+  m_PrefabAsset: {fileID: 0}

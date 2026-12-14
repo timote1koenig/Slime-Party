@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5680180031100224011
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8218648905453676691, guid: 8ea2dd71f62ad6a43b569dc5484b944e, type: 3}
+      propertyPath: m_Name
+      value: PurpleSlimeMaze
+      objectReference: {fileID: 0}
+    - target: {fileID: -2482391629321640136, guid: 8ea2dd71f62ad6a43b569dc5484b944e, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 491398802
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8ea2dd71f62ad6a43b569dc5484b944e, type: 3}
+--- !u!1 &5680180031100224001 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8218648905453676691, guid: 8ea2dd71f62ad6a43b569dc5484b944e, type: 3}
+  m_PrefabInstance: {fileID: 5680180031100224011}
+  m_PrefabAsset: {fileID: 0}
