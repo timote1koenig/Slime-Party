@@ -36,6 +36,7 @@ public class MazeBuilder : MonoBehaviour
 
     [Header("Camera Animation")]
     [SerializeField] private MazeCameraAnimator cameraAnimator;
+    [SerializeField] private bool transitionToLocalPlayer;
 
     [Header("Zombie Spawn")]
     [SerializeField] private List<GameObject> playersPrefab;
@@ -63,6 +64,8 @@ public class MazeBuilder : MonoBehaviour
     public float WallHeight => wallHeight;
 
     public NavMeshSurface NavMeshSurface => surface;
+    public bool HasCameraAnimator => cameraAnimator != null;
+    public bool TransitionToLocalPlayer => transitionToLocalPlayer;
 
     public Transform[] GenerateWithSeed(int receivedSeed)
     {
@@ -226,15 +229,21 @@ public class MazeBuilder : MonoBehaviour
         }
     }
 
-    public void GoToPlayerAnimation()
+    public IEnumerator GoToPlayerAnimation(Transform cameraTarget)
     {
-        if (cameraAnimator != null)
-            StartCoroutine(GoToPlayerAnimationCoroutine());
-    }
+        if (cameraAnimator == null)
+        {
+            Debug.LogError("MazeBuilder: Camera animator is missing.");
+            yield break;
+        }
 
-    private IEnumerator GoToPlayerAnimationCoroutine()
-    {
-        yield return cameraAnimator.FinishOrbit(playerSpawnTransforms[0], 2f);
+        if (cameraTarget == null)
+        {
+            Debug.LogError("MazeBuilder: Camera target is missing.");
+            yield break;
+        }
+
+        yield return cameraAnimator.FinishOrbit(cameraTarget, 2f);
     }
 
     private GameObject CreateFloor(Vector3 position, int width, int height)

@@ -58,6 +58,7 @@ public class PlayerMovement : NetworkBehaviour
     private float lockTimer;
     private Animator animator;
     private Coroutine stunRoutine;
+    private bool ownerActionsEnabled;
 
     private bool CanAct => !isDead && !isDizzy && lockTimer <= 0f && IsOwner;
 
@@ -80,7 +81,27 @@ public class PlayerMovement : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (!IsOwner)
+        EnableOwnerActions();
+    }
+
+    public override void OnGainedOwnership()
+    {
+        EnableOwnerActions();
+    }
+
+    public override void OnLostOwnership()
+    {
+        DisableOwnerActions();
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        DisableOwnerActions();
+    }
+
+    private void EnableOwnerActions()
+    {
+        if (!IsOwner || ownerActionsEnabled)
             return;
 
         Enable(moveAction);
@@ -89,13 +110,14 @@ public class PlayerMovement : NetworkBehaviour
         Enable(attackAction);
         Enable(tauntAction);
         Enable(toggleCombatAction);
+        ownerActionsEnabled = true;
 
         Debug.Log($"Inputs enabled for ClientId: {OwnerClientId}");
     }
 
-    public override void OnNetworkDespawn()
+    private void DisableOwnerActions()
     {
-        if (!IsOwner)
+        if (!ownerActionsEnabled)
             return;
 
         Disable(moveAction);
@@ -104,6 +126,7 @@ public class PlayerMovement : NetworkBehaviour
         Disable(attackAction);
         Disable(tauntAction);
         Disable(toggleCombatAction);
+        ownerActionsEnabled = false;
     }
 
     private void Update()
