@@ -16,6 +16,7 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip leaderboardMusic;
     [SerializeField] private AudioClip zombieMusic;
     [SerializeField] private AudioClip bombAndMazeMusic;
+    [SerializeField] private AudioClip snowballMusic;
 
     [Header("UI Sounds")]
     [SerializeField] private AudioClip hoverSound;
@@ -78,6 +79,7 @@ public class AudioManager : MonoBehaviour
             "LeaderBoardScene" => leaderboardMusic,
             "Zombie" => zombieMusic,
             "BombAndMazeGame" => bombAndMazeMusic,
+            "PostItGame" => snowballMusic,
             _ => null
         };
 

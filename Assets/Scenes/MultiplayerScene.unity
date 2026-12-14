@@ -1453,6 +1453,7 @@ MonoBehaviour:
   leaderboardMusic: {fileID: 8300000, guid: 0fc5e8b003178704aa1ca5602e50f65f, type: 3}
   zombieMusic: {fileID: 8300000, guid: eb6ce569aeeae434fb60e521531d043c, type: 3}
   bombAndMazeMusic: {fileID: 8300000, guid: a17c6916cc5bc9c4d9b4c9ec2ad0db60, type: 3}
+  snowballMusic: {fileID: 8300000, guid: 288b74b7eb36eda4a99b52960fafb197, type: 3}
   hoverSound: {fileID: 8300000, guid: cbb502add6e755a41a1c48762d48b216, type: 3}
   clickSound: {fileID: 8300000, guid: eb34a97828b232344b8defad3f70e370, type: 3}
   musicVolume: 0.5
