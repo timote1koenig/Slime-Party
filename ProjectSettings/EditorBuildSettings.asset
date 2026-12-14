@@ -26,5 +26,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/MiniGames/BombAndMazeGame.unity
     guid: 86ddfca5888dce74a8abc4c773a3c419
+  - enabled: 1
+    path: Assets/PostIt-Game/Scenes/PostItGame.unity
+    guid: 81256c0931ba2f048b45dfe48dc34b76
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
