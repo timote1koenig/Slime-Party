@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Netcode;
+
 
 [RequireComponent(typeof(CharacterController))]
-public class SnowBallMinigame : MonoBehaviour
+public class SnowBallMinigame : NetworkBehaviour
 {
     [Header("Input Actions")]
     [SerializeField] private InputActionReference attackAction;
@@ -31,16 +33,21 @@ public class SnowBallMinigame : MonoBehaviour
 
     private void Update()
     {
+        if (!IsSpawned || !IsOwner) return;
+
         if (attackAction != null && attackAction.action != null && attackAction.action.WasPressedThisFrame())
-            PerformAttack();
+            PerformAttackRpc();
     }
 
-    private void PerformAttack()
+    [Rpc(SendTo.Server)]
+    private void PerformAttackRpc()
     {
-        if (snowballPrefab != null)
-        {
-            GameObject snowball = Instantiate(snowballPrefab, transform.position + transform.forward + new Vector3(0, 1, 0), transform.rotation);
-        }
+        if (snowballPrefab == null) return;
+
+        Vector3 position = transform.position + transform.forward + Vector3.up;
+        GameObject snowball = Instantiate(snowballPrefab, position, transform.rotation);
+        snowball.GetComponent<NetworkObject>().Spawn(true);
+
         Debug.Log("Throw snowball");
     }
 }

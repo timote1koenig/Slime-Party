@@ -83,7 +83,10 @@ public class MiniGameManager : NetworkBehaviour
 
         if (MiniGameSetup == null)
         {
-            Debug.LogError("[MINIGAME] Mini-game setup is missing or does not implement IMiniGameSetup.");
+            string linked = miniGameSetup == null ? "NOTHING" : miniGameSetup.GetType().Name;
+            Debug.LogError(
+                $"[MINIGAME] Invalid setup. Linked: {linked} | " +
+                $"Manager: {name} | Scene: {gameObject.scene.name}", this);
             return;
         }
 

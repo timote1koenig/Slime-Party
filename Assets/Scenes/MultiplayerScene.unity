@@ -382,6 +382,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MiniGameLauncher
   miniGameScenes:
+  - SnowBall
   - Zombie
   - BombAndMazeGame
   - FirstMiniGameScene
