@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 public class BombMazeMiniGameHandler : MonoBehaviour, IMiniGameHandler
 {
     [SerializeField] private float passDistance = 2.5f;
+    [SerializeField] private float endRoundDelay = 2.5f;
 
     private const ulong NoCarrier = ulong.MaxValue;
 
@@ -15,6 +16,7 @@ public class BombMazeMiniGameHandler : MonoBehaviour, IMiniGameHandler
     private ulong carrierClientId = NoCarrier;
     private bool isReady;
     private bool bombAttached;
+    private GUIStyle carrierIndicatorStyle;
 
     private void Awake()
     {
@@ -45,6 +47,32 @@ public class BombMazeMiniGameHandler : MonoBehaviour, IMiniGameHandler
         }
 
         miniGameManager.RequestBombPass();
+    }
+
+    private void OnGUI()
+    {
+        if (!isReady || NetworkManager.Singleton == null ||
+            NetworkManager.Singleton.LocalClientId != carrierClientId)
+        {
+            return;
+        }
+
+        if (carrierIndicatorStyle == null)
+        {
+            carrierIndicatorStyle = new GUIStyle(GUI.skin.box)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 22,
+                fontStyle = FontStyle.Bold
+            };
+            carrierIndicatorStyle.normal.textColor = Color.white;
+        }
+
+        GUI.Box(
+            new Rect((Screen.width - 420f) * 0.5f, 20f, 420f, 76f),
+            "You have the bomb",
+            carrierIndicatorStyle
+        );
     }
 
     public void StartMiniGame()
@@ -163,8 +191,41 @@ public class BombMazeMiniGameHandler : MonoBehaviour, IMiniGameHandler
         if (!NetworkManager.Singleton.IsServer || !isReady)
             yield break;
 
-        miniGameManager.BombExplodedClientRpc(carrierClientId, bomb.transform.position);
+        ulong loserClientId = carrierClientId;
+        miniGameManager.BombExplodedClientRpc(loserClientId, bomb.transform.position);
         isReady = false;
+
+        yield return new WaitForSeconds(endRoundDelay);
+
+        if (PlayerManager.Instance == null)
+        {
+            Debug.LogError("BombMazeMiniGameHandler: PlayerManager was not found; cannot submit the result to the leaderboard.");
+            yield break;
+        }
+
+        int[] scores = new int[4];
+        var connectedClients = NetworkManager.Singleton.ConnectedClientsIds;
+        bool loserIsConnected = false;
+
+        foreach (ulong clientId in connectedClients)
+        {
+            if (clientId >= (ulong)scores.Length)
+            {
+                Debug.LogError($"BombMazeMiniGameHandler: Client ID {clientId} is outside the four leaderboard score slots.");
+                yield break;
+            }
+
+            scores[(int)clientId] = clientId == loserClientId ? 5 : 50;
+            loserIsConnected |= clientId == loserClientId;
+        }
+
+        if (!loserIsConnected)
+        {
+            Debug.LogError($"BombMazeMiniGameHandler: Eliminated player {loserClientId} is no longer connected; leaderboard result was not submitted.");
+            yield break;
+        }
+
+        PlayerManager.Instance.WinLauncher(scores[0], scores[1], scores[2], scores[3]);
     }
 
     private void TryAttachBombToCarrier()

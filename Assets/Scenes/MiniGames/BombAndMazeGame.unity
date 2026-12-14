@@ -167,8 +167,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   IsReady: 0
-  width: 10
-  height: 10
+  width: 5
+  height: 5
   seed: 67
   braidChance: 0.65
   extraLoopChance: 0.4
@@ -224,6 +224,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombMazeMiniGameHandler
   passDistance: 2.5
+  endRoundDelay: 2.5
 --- !u!1 &573877401
 GameObject:
   m_ObjectHideFlags: 0
