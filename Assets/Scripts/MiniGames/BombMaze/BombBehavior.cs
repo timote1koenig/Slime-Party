@@ -1,26 +1,34 @@
 using UnityEngine;
-using System.Collections;
 
 public class BombBehavior : MonoBehaviour
 {
     [SerializeField] private GameObject ExplosionParticleGameObject;
     [SerializeField] private float explosionTimerMin = 30f;
     [SerializeField] private float explosionTimerMax = 50f;
+    [SerializeField] private Vector3 carryOffset = new(0f, 1.2f, 0f);
 
-    private float explosionTimer;
-
-    void Start()
+    public float GetRandomExplosionDelay()
     {
-        explosionTimer = Random.Range(explosionTimerMin, explosionTimerMax);
-
-        StartCoroutine(Explode());
+        return Random.Range(explosionTimerMin, explosionTimerMax);
     }
 
-    private IEnumerator Explode()
+    public void AttachTo(Transform carrier)
     {
-        yield return new WaitForSeconds(explosionTimer);
+        transform.SetParent(carrier, false);
+        transform.localPosition = carryOffset;
+        transform.localRotation = Quaternion.identity;
+    }
 
-        Instantiate(ExplosionParticleGameObject, transform.position, Quaternion.identity);
+    public void Explode()
+    {
+        if (ExplosionParticleGameObject == null)
+        {
+            Debug.LogError("BombBehavior: Explosion particle prefab is missing.");
+        }
+        else
+        {
+            Instantiate(ExplosionParticleGameObject, transform.position, Quaternion.identity);
+        }
 
         Destroy(gameObject);
     }

@@ -120,6 +120,32 @@ public class MiniGameManager : NetworkBehaviour
         MiniGameSetup.Setup(seed);
     }
 
+    public void RequestBombPass()
+    {
+        RequestBombPassRpc();
+    }
+
+    [Rpc(SendTo.Server, RequireOwnership = false)]
+    private void RequestBombPassRpc(RpcParams rpcParams = default)
+    {
+        if (MiniGameHandler is BombMazeMiniGameHandler bombHandler)
+            bombHandler.TryPassBomb(rpcParams.Receive.SenderClientId);
+    }
+
+    [ClientRpc]
+    public void SetBombCarrierClientRpc(ulong clientId)
+    {
+        if (MiniGameHandler is BombMazeMiniGameHandler bombHandler)
+            bombHandler.SetBombCarrier(clientId);
+    }
+
+    [ClientRpc]
+    public void BombExplodedClientRpc(ulong loserClientId, Vector3 explosionPosition)
+    {
+        if (MiniGameHandler is BombMazeMiniGameHandler bombHandler)
+            bombHandler.HandleBombExploded(loserClientId, explosionPosition);
+    }
+
     private IEnumerator WaitForMiniGameAndSpawn()
     {
         Debug.Log("[MINIGAME] Waiting for mini-game setup to be ready..." + MiniGameSetup.IsReady);
@@ -230,11 +256,9 @@ public class MiniGameManager : NetworkBehaviour
                 $"Position: {character.transform.position}"
             );
 
-            networkObject.Spawn(true);
+            networkObject.SpawnWithOwnership(clientId, true);
 
             spawnedCharacters.Add(networkObject);
-
-            StartCoroutine(TransferOwnershipNextFrame(networkObject, clientId));
 
             Debug.Log(
                 $"[SPAWN AFTER] Client {clientId} | " +
@@ -243,34 +267,10 @@ public class MiniGameManager : NetworkBehaviour
             );
 
             StartCoroutine(CheckSpawnPosition(networkObject, clientId, spawnPosition));
-            MiniGameHandler.StartMiniGame();
         }
 
+        MiniGameHandler.StartMiniGame();
         isSpawning = false;
-    }
-
-    private IEnumerator TransferOwnershipNextFrame(
-    NetworkObject networkObject,
-    ulong clientId)
-    {
-        yield return null;
-
-        if (networkObject == null || !networkObject.IsSpawned)
-            yield break;
-
-        if (!NetworkManager.Singleton.ConnectedClients.ContainsKey(clientId))
-        {
-            networkObject.Despawn(true);
-            yield break;
-        }
-
-        networkObject.ChangeOwnership(clientId);
-
-        Debug.Log(
-            $"[OWNERSHIP] NetworkObject {networkObject.NetworkObjectId} " +
-            $"transferred to Client {clientId} | " +
-            $"Position: {networkObject.transform.position}"
-        );
     }
 
     private IEnumerator CheckSpawnPosition(
