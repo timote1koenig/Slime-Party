@@ -385,7 +385,6 @@ MonoBehaviour:
   - PostItGame
   - Zombie
   - BombAndMazeGame
-  - FirstMiniGameScene
 --- !u!114 &493667156
 MonoBehaviour:
   m_ObjectHideFlags: 0
