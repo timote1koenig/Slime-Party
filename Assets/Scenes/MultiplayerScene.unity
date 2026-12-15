@@ -385,6 +385,7 @@ MonoBehaviour:
   - PostItGame
   - Zombie
   - BombAndMazeGame
+  - SnowBall
 --- !u!114 &493667156
 MonoBehaviour:
   m_ObjectHideFlags: 0
