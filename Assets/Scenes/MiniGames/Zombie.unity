@@ -666,7 +666,22 @@ MonoBehaviour:
   wallPrefab: {fileID: 7344145066455357392, guid: 40ab45c76daf78b4ea385cc71964c723, type: 3}
   navMeshGeometry: 1
   cameraAnimator: {fileID: 0}
+  transitionToLocalPlayer: 0
   playersPrefab:
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
+  - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
   - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
   - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
   - {fileID: 5152050125682628018, guid: 1dada62b842300d47b55a83e9f63df95, type: 3}
