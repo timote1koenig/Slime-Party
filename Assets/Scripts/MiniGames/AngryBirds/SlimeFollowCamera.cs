@@ -1,35 +1,53 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class SlimeFollowCamera : MonoBehaviour
 {
-    public SlimeSlingshot slime;
+    public SlimeSlingshot slime;      // can stay empty: SlimeBody sets it when my slime spawns
     public float distance = 4f;
     public float height = 1.5f;
     public float followSmooth = 5f;
 
     Rigidbody slimeRb;
     Vector3 flyDir = Vector3.forward;
-    Vector3 basePos;   // Èçµé¸² »©°í ¿ø·¡ Ä«¸Ş¶ó À§Ä¡
+    Vector3 basePos;   // í”ë“¤ë¦¼ ë¹¼ê³  ì›ë˜ ì¹´ë©”ë¼ ìœ„ì¹˜
 
     static float shakeTime;
     static float shakeAmount;
 
-    // ¾îµğ¼­µç CameraShake ºÎ¸£±â: SlimeFollowCamera.Shake(¼¼±â, ½Ã°£);
+    // ì–´ë””ì„œë“  CameraShake ë¶€ë¥´ê¸°: SlimeFollowCamera.Shake(ì„¸ê¸°, ì‹œê°„);
     public static void Shake(float amount, float duration)
     {
         shakeAmount = Mathf.Max(shakeAmount, amount);
         shakeTime = Mathf.Max(shakeTime, duration);
     }
 
+    /// <summary>Called when my slime is spawned by the MiniGameManager.</summary>
+    public void SetTarget(SlimeSlingshot newSlime)
+    {
+        slime = newSlime;
+        slimeRb = slime != null ? slime.GetComponent<Rigidbody>() : null;
+
+        if (slime != null)
+        {
+            Vector3 f = slime.transform.forward;
+            f.y = 0f;
+            flyDir = f.normalized;
+
+            // Start right behind the slime instead of flying over from the old position.
+            basePos = slime.transform.position - flyDir * distance + Vector3.up * height;
+            transform.position = basePos;
+        }
+    }
+
     void Start()
     {
-        if (slime != null) slimeRb = slime.GetComponent<Rigidbody>();
         basePos = transform.position;
+        if (slime != null) SetTarget(slime);
     }
 
     void LateUpdate()
     {
-        if (slime == null) return;
+        if (slime == null || slimeRb == null) return;
         Vector3 target = slime.transform.position;
 
         if (slime.CurrentState == SlimeSlingshot.State.Flying || slime.CurrentState == SlimeSlingshot.State.Done)
@@ -50,7 +68,7 @@ public class SlimeFollowCamera : MonoBehaviour
         transform.position = basePos;
         transform.LookAt(target + flyDir * 3f + Vector3.up * 0.5f);
 
-        // Èçµé¸²
+        // í”ë“¤ë¦¼
         if (shakeTime > 0f)
         {
             shakeTime -= Time.unscaledDeltaTime;
