@@ -103,6 +103,13 @@ public class SlimeSlingshot : MonoBehaviour
     public Vector3 LaunchDirection =>
         Quaternion.Euler(-launchAngle, baseYaw + AimYaw, 0f) * Vector3.forward;
 
+    public void SetStartPose(Vector3 position, Quaternion rotation)
+    {
+        startPos = position;
+        startRot = rotation;
+        baseYaw = rotation.eulerAngles.y;
+    }
+
     void Launch()
     {
         rb.isKinematic = false;

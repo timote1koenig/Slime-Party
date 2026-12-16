@@ -12,7 +12,7 @@ public class AngrySlimeMiniGameSetUp : MonoBehaviour, IMiniGameSetup
     [Tooltip("One spawn point per player. Spawn point i is the slime of player i.")]
     [SerializeField] private Transform[] spawnPoints = new Transform[4];
 
-    [Tooltip("castles[i] = root object of the castle that belongs to spawnPoints[i] (the CastleBuilder object).")]
+    [Tooltip("castles[i] = root object of the castle that belongs to spawnPoints[i] (the TargetArea object).")]
     [SerializeField] private Transform[] castles = new Transform[4];
 
     public bool IsReady { get; private set; }
@@ -34,8 +34,8 @@ public class AngrySlimeMiniGameSetUp : MonoBehaviour, IMiniGameSetup
         IsReady = true;
     }
 
-    /// <summary>Blocks of the castle that belongs to the spawn point closest to this position.</summary>
-    public KnockableBlock[] GetCastleBlocks(Vector3 slimePosition)
+    /// <summary>Index of the spawn point closest to this position (server uses it right after spawning).</summary>
+    public int GetSpawnIndex(Vector3 position)
     {
         int best = -1;
         float bestDistance = float.MaxValue;
@@ -44,7 +44,7 @@ public class AngrySlimeMiniGameSetUp : MonoBehaviour, IMiniGameSetup
         {
             if (spawnPoints[i] == null) continue;
 
-            float d = (spawnPoints[i].position - slimePosition).sqrMagnitude;
+            float d = (spawnPoints[i].position - position).sqrMagnitude;
             if (d < bestDistance)
             {
                 bestDistance = d;
@@ -52,12 +52,22 @@ public class AngrySlimeMiniGameSetUp : MonoBehaviour, IMiniGameSetup
             }
         }
 
-        if (best < 0 || best >= castles.Length || castles[best] == null)
+        return best;
+    }
+
+    public Transform GetSpawnPoint(int index)
+    {
+        return index >= 0 && index < spawnPoints.Length ? spawnPoints[index] : null;
+    }
+
+    public KnockableBlock[] GetCastleBlocks(int index)
+    {
+        if (index < 0 || index >= castles.Length || castles[index] == null)
         {
-            Debug.LogError("[ANGRY SLIME] No castle found for this slime. Check the castles array.");
+            Debug.LogError($"[ANGRY SLIME] No castle assigned for player index {index}. Check the Castles array.");
             return new KnockableBlock[0];
         }
 
-        return castles[best].GetComponentsInChildren<KnockableBlock>();
+        return castles[index].GetComponentsInChildren<KnockableBlock>();
     }
 }

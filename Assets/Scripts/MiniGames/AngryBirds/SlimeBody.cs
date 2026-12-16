@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 
 /// <summary>
@@ -8,7 +9,9 @@ using UnityEngine;
 ///
 /// The OWNER plays locally (shooting, physics, blocks, score) and publishes
 /// Score / Result / FinishTime. The handler (server) only reads those values.
-/// This replaces the old GameManager (local rules) and NetPlayerState (published values).
+///
+/// The SERVER decides which spawn point / castle belongs to this slime (SpawnIndex),
+/// so clients never depend on their own transform position at spawn time.
 /// </summary>
 [RequireComponent(typeof(SlimeSlingshot))]
 public class SlimeBody : NetworkBehaviour
@@ -23,6 +26,9 @@ public class SlimeBody : NetworkBehaviour
     public int bonusPerSlime = 500;
     public int maxTimeBonus = 1000;
     public float timeBonusLimit = 60f;
+
+    /// <summary>Which spawn point / castle is mine. Written by the server, -1 until it is known.</summary>
+    public readonly NetworkVariable<int> SpawnIndex = new(-1);
 
     // Owner writes, everybody reads.
     public readonly NetworkVariable<int> Score = new(0,
@@ -45,8 +51,9 @@ public class SlimeBody : NetworkBehaviour
     private SlimeSlingshot slingshot;
     private KnockableBlock[] blocks = new KnockableBlock[0];
     private float elapsed;
+    private bool initialized;   // owner: spawn point, castle and camera are set
     private bool started;
-    private bool locked;   // my game is over (clear, fail, or time up)
+    private bool locked;        // my game is over (clear, fail, or time up)
 
     private void Awake()
     {
@@ -56,6 +63,13 @@ public class SlimeBody : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         All.Add(this);
+
+        // The server spawned this slime at the right spawn point: remember which one.
+        if (IsServer)
+        {
+            var setup = AngrySlimeMiniGameSetUp.Instance;
+            SpawnIndex.Value = setup != null ? setup.GetSpawnIndex(transform.position) : -1;
+        }
 
         if (!IsOwner)
         {
@@ -68,12 +82,7 @@ public class SlimeBody : NetworkBehaviour
 
         Local = this;
         slingshot.CanShoot = false;   // locked until the handler says Playing
-
-        if (AngrySlimeMiniGameSetUp.Instance != null)
-            blocks = AngrySlimeMiniGameSetUp.Instance.GetCastleBlocks(transform.position);
-
-        var cam = FindFirstObjectByType<SlimeFollowCamera>();
-        if (cam != null) cam.SetTarget(slingshot);
+        // The rest of the owner setup happens in Update, once SpawnIndex is known.
     }
 
     public override void OnNetworkDespawn()
@@ -82,9 +91,51 @@ public class SlimeBody : NetworkBehaviour
         if (Local == this) Local = null;
     }
 
+    /// <summary>Owner only: place the slime on its spawn point, pick its castle, attach the camera.</summary>
+    private void InitOwner()
+    {
+        var setup = AngrySlimeMiniGameSetUp.Instance;
+        if (setup == null) return;
+
+        int index = SpawnIndex.Value;
+        Transform spawn = setup.GetSpawnPoint(index);
+        if (spawn == null)
+        {
+            Debug.LogError($"[ANGRY SLIME] Spawn point {index} is missing.");
+            return;
+        }
+
+        initialized = true;
+        Debug.Log($"[ANGRY SLIME] Client {OwnerClientId} uses spawn/castle index {index} at {spawn.position}");
+
+        // 1. Position (and the slingshot's "return here after each shot" position).
+        transform.SetPositionAndRotation(spawn.position, spawn.rotation);
+        slingshot.SetStartPose(spawn.position, spawn.rotation);
+
+        var netTransform = GetComponent<NetworkTransform>();
+        if (netTransform != null && netTransform.CanCommitToTransform)
+            netTransform.Teleport(spawn.position, spawn.rotation, transform.localScale);
+
+        // 2. My castle.
+        blocks = setup.GetCastleBlocks(index);
+
+        // 3. Camera.
+        var cam = FindFirstObjectByType<SlimeFollowCamera>();
+        if (cam != null) cam.SetTarget(slingshot);
+    }
+
     private void Update()
     {
-        if (!IsSpawned || !IsOwner || locked) return;
+        if (!IsSpawned || !IsOwner) return;
+
+        if (!initialized)
+        {
+            if (SpawnIndex.Value < 0) return;
+            InitOwner();
+            if (!initialized) return;
+        }
+
+        if (locked) return;
 
         var handler = AngrySlimeGameHandler.Instance;
         if (handler == null) return;
