@@ -382,11 +382,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MiniGameLauncher
   miniGameScenes:
-  - AngrySlime
   - PostItGame
   - Zombie
   - BombAndMazeGame
   - SnowBall
+  - AngrySlime
 --- !u!114 &493667156
 MonoBehaviour:
   m_ObjectHideFlags: 0
