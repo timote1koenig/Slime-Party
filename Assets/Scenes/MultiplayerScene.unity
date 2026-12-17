@@ -384,8 +384,9 @@ MonoBehaviour:
   miniGameScenes:
   - PostItGame
   - Zombie
-  - BombAndMazeGame
   - SnowBall
+  - BombAndMazeGame
+  - AngrySlime
 --- !u!114 &493667156
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -32,5 +32,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/MiniGames/SnowBall.unity
     guid: 8fc9d0bd1d6e2ce4fb8c14048f5fd25d
+  - enabled: 1
+    path: Assets/Scenes/MiniGames/AngrySlime.unity
+    guid: a8c38c0c6c480344d882248b17ce9009
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
